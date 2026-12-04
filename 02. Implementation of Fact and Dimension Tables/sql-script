@@ -1,0 +1,85 @@
+CREATE DATABASE GlobalGadgets_DW;
+USE GlobalGadgets_DW;
+
+CREATE TABLE DIM_PRODUCT (
+    Product_ID INT PRIMARY KEY,
+    Product_Name VARCHAR(50),
+    Brand VARCHAR(40),
+    Category VARCHAR(40),
+    Subcategory VARCHAR(40)
+);
+
+CREATE TABLE DIM_CUSTOMER (
+    Customer_ID INT PRIMARY KEY,
+    Customer_Name VARCHAR(60),
+    Gender VARCHAR(10),
+    Age INT,
+    Occupation VARCHAR(40)
+);
+
+CREATE TABLE DIM_TIME (
+    Time_ID INT PRIMARY KEY,
+    Date_Value DATE,
+    Month_Name VARCHAR(15),
+    Quarter_No INT,
+    Year_No INT
+);
+
+CREATE TABLE DIM_LOCATION (
+    Location_ID INT PRIMARY KEY,
+    City VARCHAR(40),
+    State_Name VARCHAR(40),
+    Country VARCHAR(40),
+    Region VARCHAR(40)
+);
+
+CREATE TABLE FACT_SALES (
+    Sales_ID INT PRIMARY KEY,
+    Product_ID INT,
+    Customer_ID INT,
+    Time_ID INT,
+    Location_ID INT,
+    Quantity INT,
+    Sales_Amount DECIMAL(10,2),
+    Discount DECIMAL(10,2),
+    Profit DECIMAL(10,2),
+    FOREIGN KEY (Product_ID) REFERENCES DIM_PRODUCT(Product_ID),
+    FOREIGN KEY (Customer_ID) REFERENCES DIM_CUSTOMER(Customer_ID),
+    FOREIGN KEY (Time_ID) REFERENCES DIM_TIME(Time_ID),
+    FOREIGN KEY (Location_ID) REFERENCES DIM_LOCATION(Location_ID)
+);
+
+INSERT INTO DIM_PRODUCT VALUES
+(1, 'Laptop', 'TechPro', 'Electronics', 'Computers'),
+(2, 'Headphones', 'SoundMax', 'Electronics', 'Audio');
+
+INSERT INTO DIM_CUSTOMER VALUES
+(1, 'Aarav Shah', 'Male', 25, 'Engineer'),
+(2, 'Diya Patel', 'Female', 30, 'Teacher');
+
+INSERT INTO DIM_TIME VALUES
+(1, '2026-01-15', 'January', 1, 2026),
+(2, '2026-02-10', 'February', 1, 2026);
+
+INSERT INTO DIM_LOCATION VALUES
+(1, 'Mumbai', 'Maharashtra', 'India', 'West'),
+(2, 'Pune', 'Maharashtra', 'India', 'West');
+
+INSERT INTO FACT_SALES VALUES
+(1, 1, 1, 1, 1, 2, 100000.00, 5000.00, 12000.00),
+(2, 2, 2, 2, 2, 3, 15000.00, 1000.00, 3000.00);
+
+SELECT * FROM DIM_PRODUCT;
+SELECT * FROM DIM_CUSTOMER;
+SELECT * FROM DIM_TIME;
+SELECT * FROM DIM_LOCATION;
+SELECT * FROM FACT_SALES;
+
+SELECT F.Sales_ID, P.Product_Name, C.Customer_Name,
+       T.Date_Value, L.City, F.Quantity,
+       F.Sales_Amount, F.Discount, F.Profit
+FROM FACT_SALES F
+JOIN DIM_PRODUCT P ON F.Product_ID = P.Product_ID
+JOIN DIM_CUSTOMER C ON F.Customer_ID = C.Customer_ID
+JOIN DIM_TIME T ON F.Time_ID = T.Time_ID
+JOIN DIM_LOCATION L ON F.Location_ID = L.Location_ID;
