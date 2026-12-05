@@ -1,0 +1,454 @@
+==============================================================================
+            WEKA EXPERIMENTS 4 TO 8  -  STEP BY STEP GUIDE
+==============================================================================
+
+Experiments covered
+  Exp 4 : Discretization (binning) using WEKA
+  Exp 5 : Naive Bayes classification
+  Exp 6 : k-Means clustering
+  Exp 7 : Detecting anomalies / intrusions in network traffic
+  Exp 8 : Data visualization and analysis
+
+------------------------------------------------------------------------------
+BEFORE YOU START (read this once)
+------------------------------------------------------------------------------
+
+A) Words you will see (in simple language)
+   - Dataset    : a table of data (like an Excel sheet).
+   - Instance   : one row of the table.
+   - Attribute  : one column of the table.
+   - Class      : the column we want to predict (e.g. "normal" or "attack").
+   - Numeric    : an attribute with numbers (age, price).
+   - Nominal    : an attribute with named categories (red/blue, yes/no).
+
+B) How to open WEKA
+   1. Install WEKA (free, from the University of Waikato website) if it is
+      not already on the computer.
+   2. Open "Weka" from the Start menu. A small window "Weka GUI Chooser"
+      opens.
+   3. Click the "Explorer" button. This is where ALL experiments are done.
+
+C) The Explorer window has tabs at the top:
+      Preprocess | Classify | Cluster | Associate | Select attributes | Visualize
+   You will use these tabs in the experiments below.
+
+D) Sample datasets are already inside WEKA. To find them:
+   In Preprocess tab -> click "Open file..." -> the "data" folder opens
+   automatically. If not, go to:
+      C:\Program Files\Weka-3-8-x\data
+   (the "x" depends on your version). Files you will use: iris.arff and
+   diabetes.arff.
+
+E) Taking screenshots for your journal
+   Press the "Windows + Shift + S" keys, select the area, and paste it into
+   your document. Suggestions on WHAT to screenshot are given at the end of
+   each experiment.
+
+F) Golden rule: if you make a mistake, just click "Undo" (Preprocess tab) or
+   close the window and load the file again. You cannot damage the original
+   dataset.
+
+
+==============================================================================
+EXPERIMENT 4 : DISCRETIZATION (BINNING) USING WEKA
+==============================================================================
+
+AIM
+  To convert numeric (continuous) data into groups (bins) using the
+  Discretize filter in WEKA.
+
+WHAT IS DISCRETIZATION? (simple meaning)
+  Instead of keeping exact numbers such as ages 21, 22, 23 ... 81, we put
+  them into a few groups (bins) like "young", "middle", "old".
+  - Equal Width binning     : every bin covers the same range of values.
+  - Equal Frequency binning : every bin contains roughly the same number of
+                              rows.
+
+DATASET : diabetes.arff   (comes with WEKA)
+
+STEPS
+  1. Open WEKA -> click Explorer -> go to the "Preprocess" tab.
+  2. Click "Open file..." -> choose diabetes.arff -> click Open.
+  3. On the left you will see a list of attributes (preg, plas, pres, skin,
+     insu, mass, pedi, age, class).
+  4. Click on the attribute "plas" (number 2). On the right side you will see
+     its Min, Max, Mean, StdDev and a histogram.
+     --> Take a screenshot. This is the BEFORE picture.
+  5. Under the "Filter" heading, click the "Choose" button.
+     Select:  filters -> unsupervised -> attribute -> Discretize
+  6. Click on the white box that now shows the word "Discretize" (the filter
+     name). A settings window opens. Set:
+        attributeIndices   :  2       (this means only the "plas" column)
+        bins               :  5       (number of groups)
+        useEqualFrequency  :  False   (False = Equal Width binning)
+     Click OK.
+  7. Click the "Apply" button (next to the filter box).
+  8. Now click on the attribute "plas" again.
+     You will see it has changed from Numeric to Nominal, and it now shows
+     5 groups (ranges). The histogram shows 5 bars.
+     --> Take a screenshot. This is the AFTER picture (Equal Width).
+  9. Now repeat with Equal Frequency:
+        a) Click the "Undo" button (to get the original numbers back).
+        b) Click the filter name box again, set  useEqualFrequency = True,
+           click OK, then click Apply.
+        c) Click on "plas" again and look at the histogram. The bars are now
+           almost the same height.
+     --> Take a screenshot. (Equal Frequency)
+ 10. (Optional) Try other settings, e.g. bins = 3, or attributeIndices =
+     first-last to discretize ALL numeric columns at once.
+ 11. To save your result, click "Save..." (top right of Preprocess tab) and
+     name it  diabetes_discretized.arff
+
+WHAT TO OBSERVE / WRITE
+  - Before: "plas" was numeric with values from min to max.
+  - After : "plas" is divided into 5 ranges.
+  - Equal Width   : bars have different heights (some bins have many rows,
+                    some have few).
+  - Equal Frequency: bars have similar heights (each bin has about the same
+                    number of rows).
+
+SAMPLE CONCLUSION
+  Discretization was applied on the diabetes dataset using the Discretize
+  filter. Equal width binning created ranges of the same size, while equal
+  frequency binning created ranges holding a similar number of instances.
+  Numeric data was successfully converted into nominal data.
+
+NOTE ON "k-MEANS" (your syllabus says "binning OR k-Means")
+  Binning (above) is enough to complete the experiment. If your teacher wants
+  k-Means also, it is done in the Cluster tab exactly as in Experiment 6.
+
+SCREENSHOTS TO TAKE
+  (1) Original "plas" histogram  (2) Equal width result
+  (3) Equal frequency result     (4) Filter settings window
+
+
+==============================================================================
+EXPERIMENT 5 : NAIVE BAYES CLASSIFICATION
+==============================================================================
+
+AIM
+  To classify data using the Naive Bayes algorithm in WEKA and check how
+  accurate it is.
+
+WHAT IS NAIVE BAYES? (simple meaning)
+  It is a method that predicts the class of a row using probabilities.
+  Example: from petal size, predict which flower type it is.
+
+DATASET : iris.arff   (150 rows; 3 flower types; comes with WEKA)
+
+STEPS
+  1. Open WEKA -> Explorer -> "Preprocess" tab -> Open file -> iris.arff.
+     (Make sure you load the ORIGINAL file, not a discretized one.)
+  2. Click the "Classify" tab.
+  3. Click the "Choose" button (top left).
+     Select:  classifiers -> bayes -> NaiveBayes
+  4. In the "Test options" box on the left, select
+        "Cross-validation"  with  Folds = 10
+     (This is usually already selected.)
+  5. Just below Test options there is a drop-down showing "(Nom) class".
+     Keep it as it is (class is what we want to predict).
+  6. Click the "Start" button.
+  7. Wait a second. The results appear in the big "Classifier output" area
+     on the right. Scroll through it.
+     --> Take a screenshot of the output.
+
+HOW TO READ THE OUTPUT
+  a) "Correctly Classified Instances"  : how many rows were predicted right,
+     with a percentage. This percentage is the ACCURACY (about 95% for iris).
+  b) "Incorrectly Classified Instances": how many were wrong.
+  c) "Detailed Accuracy By Class"       : shows TP Rate, FP Rate, Precision,
+     Recall and F-Measure for each flower type. Higher is better (max 1.0).
+  d) "Confusion Matrix"                 : a small table.
+        - Rows = actual class, Columns = predicted class.
+        - Numbers on the diagonal (top-left to bottom-right) are CORRECT
+          predictions. Any number outside the diagonal is a mistake.
+
+  8. Now test in a second way:
+        a) In Test options choose "Percentage split" and type 66.
+        b) Click Start again.
+        c) Note the new accuracy.
+  9. Compare both results in a small table:
+
+        Test method            | Correct instances | Accuracy %
+        -----------------------+-------------------+-----------
+        10-fold cross-valid.   |                   |
+        66% percentage split   |                   |
+
+ 10. (Optional) Right-click the result in the "Result list" (bottom left) ->
+     "Visualize classifier errors" -> click Save/OK to see wrongly predicted
+     points shown as small squares.
+
+SAMPLE CONCLUSION
+  The Naive Bayes classifier was applied on the iris dataset. It achieved an
+  accuracy of ___ % using 10-fold cross-validation and ___ % using a 66%
+  split. The confusion matrix shows that only a few instances were
+  misclassified, so Naive Bayes performs well on this dataset.
+
+SCREENSHOTS TO TAKE
+  (1) Classifier output (accuracy)  (2) Confusion matrix
+  (3) Percentage split result
+
+
+==============================================================================
+EXPERIMENT 6 : k-MEANS CLUSTERING USING WEKA
+==============================================================================
+
+AIM
+  To group similar data into clusters using the SimpleKMeans algorithm.
+
+WHAT IS CLUSTERING? (simple meaning)
+  Clustering means putting similar rows together into groups (clusters)
+  WITHOUT being told the correct answer in advance. In k-Means, "k" is the
+  number of groups you ask for.
+
+DATASET : iris.arff
+
+STEPS
+  1. Open WEKA -> Explorer -> "Preprocess" tab -> Open file -> iris.arff.
+     (You can also load a .csv file.)
+  2. Click the "Cluster" tab.
+  3. Click "Choose" -> select  clusterers -> SimpleKMeans
+  4. Click on the white box that shows "SimpleKMeans" (the algorithm name).
+     A settings window opens. Set:
+        numClusters : 3
+     Click OK.
+  5. In "Cluster mode" (left side) select "Use training set".
+  6. Make sure the box "Store clusters for visualization" is ticked.
+  7. Click the "Ignore attributes" button -> select "class" -> click
+     "Select". (Reason: the class column gives away the answer, and
+     clustering must work without it.)
+  8. Click "Start".
+  9. Read the output:
+        - "Within cluster sum of squared errors" : a score; smaller means
+          tighter, better clusters.
+        - "Final cluster centroids"  : the centre (average) of each cluster.
+        - "Clustered Instances"      : how many rows (and %) fell in each
+                                       cluster (e.g. 0 -> 50, 1 -> 62,
+                                       2 -> 38; your numbers may differ).
+     --> Take a screenshot.
+ 10. See the clusters as a picture:
+        - In "Result list" (bottom left), RIGHT-CLICK the latest result.
+        - Choose "Visualize cluster assignments".
+        - In the new window: set X = Instance_number, Y = petalwidth (or any
+          attribute), and Color = Cluster. Each colour is one cluster.
+     --> Take a screenshot.
+ 11. (Optional) Repeat steps 4-8 with numClusters = 2 and 4. Write the
+     "sum of squared errors" for each in a table:
+
+        numClusters | Within cluster sum of squared errors
+        ------------+-------------------------------------
+             2      |
+             3      |
+             4      |
+
+SAMPLE CONCLUSION
+  The SimpleKMeans algorithm was applied on the iris dataset with k = 3. The
+  data was divided into three clusters containing ___, ___ and ___
+  instances. The cluster centroids show the average values of each group.
+  This shows that k-Means can group similar data without knowing the class.
+
+SCREENSHOTS TO TAKE
+  (1) Settings window (numClusters)  (2) Cluster output
+  (3) Cluster visualization plot
+
+
+==============================================================================
+EXPERIMENT 7 : DETECTING ANOMALIES / INTRUSIONS IN NETWORK TRAFFIC
+==============================================================================
+
+AIM
+  To build and compare data mining models (J48 and Random Forest) that can
+  tell whether network traffic is NORMAL or an ATTACK (intrusion).
+
+WHAT IS HAPPENING? (simple meaning)
+  Every row of the dataset is one network connection. WEKA learns from many
+  examples labelled "normal" or "anomaly/attack" and then tries to label new
+  connections correctly.
+
+DATASET : NSL-KDD (a famous network-intrusion dataset)
+  - Use the smaller file  KDDTrain+_20Percent  (about 25,000 rows). It is
+    faster. The full KDDTrain+ has about 126,000 rows and can be slow.
+  - ARFF version: the last column is called "class" with values normal /
+    anomaly.
+  - If you only have a .txt/.csv file with no column names, add a header
+    row at the top first (ask for the header line if needed), and delete
+    the last "difficulty" column.
+
+STEPS
+
+  PART A : Load the data
+  1. Open WEKA -> Explorer -> "Preprocess" tab -> "Open file...".
+  2. Choose the NSL-KDD file.
+     (For a CSV file, change "Files of Type" at the bottom of the window to
+     "CSV data files (*.csv)" first.)
+  3. Look at the attribute list. Scroll down to the LAST attribute ("class").
+     Click it. On the right you will see how many rows are "normal" and how
+     many are "anomaly".
+     --> Take a screenshot.
+  4. Make sure the class is the last attribute. (In the Classify tab, the
+     drop-down above "Start" must show the class column.)
+  5. If the computer is slow or shows "OutOfMemory": use Filter -> Choose ->
+     filters -> unsupervised -> instance -> Resample, set
+     sampleSizePercent = 20, and click Apply.
+
+  PART B : Model 1 - J48 (decision tree)
+  6. Go to the "Classify" tab.
+  7. Click "Choose" -> classifiers -> trees -> J48.
+  8. In Test options select "Percentage split" and type 66.
+     (This means 66% of the data is used to learn and 34% to test.)
+  9. Click "Start". Wait until the bird at the bottom right stops moving.
+ 10. Note down from the output:
+        - Correctly Classified Instances (%)   = Accuracy
+        - TP Rate, FP Rate, Precision, Recall for each class
+        - Confusion Matrix
+     --> Take a screenshot.
+
+  PART C : Model 2 - Random Forest
+ 11. Click "Choose" -> classifiers -> trees -> RandomForest.
+ 12. (Tip for speed) Click the algorithm name box and set
+     numIterations = 10, then OK. (Default 100 trees takes longer.)
+ 13. Keep the same Test option: Percentage split = 66.
+ 14. Click "Start". Note the same values as in step 10.
+     --> Take a screenshot.
+
+  PART D : Compare the two models (this is the "evaluate" part)
+ 15. Fill in this table:
+
+      Model         | Accuracy % | Precision | Recall | FP Rate | Time taken
+      --------------+------------+-----------+--------+---------+-----------
+      J48           |            |           |        |         |
+      Random Forest |            |           |        |         |
+
+HOW TO UNDERSTAND THE RESULT
+  - Accuracy    : how often the model is right overall.
+  - Recall (TP rate) of "anomaly": out of all real attacks, how many were
+    caught. HIGH is good.
+  - FP Rate (false alarms): normal traffic wrongly marked as attack.
+    LOW is good.
+  - Confusion matrix: the number in the "actual anomaly, predicted normal"
+    box means attacks that were MISSED.
+
+ 16. (Optional) For a stronger evaluation, choose "Supplied test set" -> Set...
+     -> Open file -> KDDTest+ and click Start.
+
+SAMPLE CONCLUSION
+  J48 and Random Forest models were developed on the NSL-KDD dataset to
+  detect intrusions. J48 gave ___ % accuracy and Random Forest gave ___ %.
+  The model with the higher accuracy, higher recall and lower false alarm
+  rate is better at detecting intrusions. Data mining can therefore be used
+  to detect anomalies in network traffic.
+
+SCREENSHOTS TO TAKE
+  (1) Class distribution (normal vs anomaly)  (2) J48 output
+  (3) Random Forest output                    (4) Comparison table
+
+
+==============================================================================
+EXPERIMENT 8 : DATA VISUALIZATION AND ANALYSIS USING WEKA
+==============================================================================
+
+AIM
+  To visualize a dataset in WEKA and find trends, correlations (relations
+  between columns) and patterns.
+
+DATASET : diabetes.arff   (768 rows, 8 numeric columns + class)
+
+STEPS
+
+  PART A : Look at each attribute
+  1. Open WEKA -> Explorer -> "Preprocess" tab -> Open file -> diabetes.arff.
+  2. Click each attribute one by one in the left list (e.g. plas, mass, age).
+     On the right see Min, Max, Mean, StdDev and the histogram.
+     --> Take a screenshot of one or two attributes.
+  3. Click the "Visualize All" button (bottom right of Preprocess tab). A
+     window opens showing the histogram of every attribute. The colours show
+     the class (tested positive / negative).
+     --> Take a screenshot.
+
+  PART B : Scatter plot matrix
+  4. Click the "Visualize" tab. You see a grid of small graphs - each one
+     compares two attributes.
+  5. Use the sliders at the bottom:
+        PlotSize  : makes the small graphs bigger or smaller
+        PointSize : makes the dots bigger or smaller
+        Jitter    : spreads dots slightly so overlapping dots become visible
+  6. Click on any small graph (e.g. "age" vs "preg") to open it in a big
+     window. At the top of that window you can change X and Y attributes and
+     the colour.
+     - Dots forming a rough line  = the two attributes are related
+       (correlation).
+     - Dots of different colours in separate areas = that attribute helps to
+       separate the classes.
+     --> Take screenshots of 2 or 3 interesting graphs.
+
+  PART C : Get correlation numbers
+  7. Click the "Select attributes" tab.
+  8. Under "Attribute Evaluator" click "Choose" -> select
+     CorrelationAttributeEval.
+     (WEKA may ask to switch the search method to "Ranker". Click Yes.)
+  9. Under "Attribute Selection Mode" keep "Use full training set".
+ 10. Click "Start".
+ 11. The output shows a RANKED list of attributes. The attribute at the top
+     has the strongest relation with the class (usually "plas" - glucose,
+     followed by "mass", "age" and "preg").
+     --> Take a screenshot.
+
+  PART D : (Optional) Find patterns with clustering
+ 12. Go to the "Cluster" tab -> Choose -> HierarchicalClusterer -> set the
+     number of clusters (e.g. 3) -> keep "Use training set" and tick "Store
+     clusters for visualization" -> Start.
+ 13. Right-click the result in the Result list -> "Visualize cluster
+     assignments" to see the groups as a graph. (On big data this is slow;
+     it is fine for iris.arff.)
+
+WHAT TO WRITE (observations - example style)
+  - People with higher glucose (plas) are more likely to be diabetic
+    (tested positive).
+  - Age and number of pregnancies (preg) show a positive relation: older
+    people tend to have had more pregnancies.
+  - Some attributes (like pres, blood pressure) do not separate the classes
+    clearly.
+  (Write what YOU actually see in your graphs.)
+
+SAMPLE CONCLUSION
+  Visualization in WEKA using histograms, scatter plots and correlation
+  ranking helped to understand the diabetes dataset. Trends and relations
+  between attributes were identified, and the most important attributes for
+  predicting the class were found.
+
+SCREENSHOTS TO TAKE
+  (1) Attribute histogram  (2) Visualize All  (3) Scatter plot matrix
+  (4) One enlarged scatter plot  (5) Correlation ranking output
+
+
+==============================================================================
+COMMON PROBLEMS AND QUICK FIXES
+==============================================================================
+
+ Problem : "Start" button is grey / cannot click.
+ Fix     : Load a dataset first in the Preprocess tab. In the Classify tab,
+           the class attribute must be NOMINAL (categories). If it shows
+           "(Num)", pick a nominal column from the drop-down.
+
+ Problem : Cannot open the CSV file.
+ Fix     : In the Open window, change "Files of Type" to "CSV data files".
+
+ Problem : Discretize filter is greyed out or does nothing.
+ Fix     : It works only on NUMERIC attributes. Load the original
+           diabetes.arff (not an already discretized file).
+
+ Problem : WEKA freezes or shows "OutOfMemory" on NSL-KDD.
+ Fix     : Use the 20% file or apply the Resample filter (20%). Also set
+           RandomForest numIterations = 10.
+
+ Problem : Naive Bayes / J48 shows an error about "numeric class".
+ Fix     : Use a dataset whose class is a category (e.g. iris, diabetes,
+           NSL-KDD), not numbers.
+
+ Problem : Results are different from your friend's.
+ Fix     : Small differences are normal (different settings, folds or
+           dataset version). Write down your own numbers.
+
+==============================================================================
+                                END OF FILE
+==============================================================================
