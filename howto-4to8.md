@@ -101,4 +101,3 @@ Exp 4: K-Means Discretization (Second Page)
 * Select Visualize Cluster Assignments and view the graph.
 
 
-Bhai ye bhi text file mai upload karde
